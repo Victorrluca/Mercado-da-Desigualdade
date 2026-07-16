@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercado da Desigualdade - Jogo Didático</title>
+    <!-- Tailwind CSS para Estilização Premium -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para Ícones Modernos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Efeito de transição suave */
+        .transition-all-300 {
+            transition: all 0.3s ease;
+        }
+        /* Custom scrollbar para melhor estética */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+<!-- HEADER PRINCIPAL -->
+<header class="bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-800 text-white shadow-xl px-4 py-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-white/15 rounded-xl backdrop-blur-md">
+            <i data-lucide="scale" class="w-8 h-8 text-yellow-300 animate-pulse"></i>
+        </div>
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Mercado da Desigualdade</h1>
+            <p class="text-xs text-indigo-200">Simulador Socioeconômico Prático para o 5º Ano</p>
+        </div>
+    </div>
+    
+    <!-- Sincronização Status no Header -->
+    <div id="cloud-status-header" class="hidden items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 px-4 py-2.5 rounded-xl text-emerald-300 text-xs font-semibold animate-pulse">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span id="cloud-status-text">Sincronização Ativa</span>
+    </div>
+
+    <!-- Painel de Lucro do Patrão em Destaque no Header (Interativo) -->
+    <div onclick="window.abrirModalAjustarCofre()" class="flex items-center gap-4 bg-black/35 px-5 py-3 rounded-2xl border border-white/10 w-full md:w-auto cursor-pointer hover:bg-black/50 hover:border-yellow-300 hover:scale-[1.02] transition-all-300" title="Clique aqui para gerenciar ou editar os lucros do Patrão">
+        <div class="p-2 bg-yellow-500/20 text-yellow-300 rounded-lg">
+            <i data-lucide="crown" class="w-6 h-6"></i>
+        </div>
+        <div class="flex-1 md:flex-initial">
+            <p class="text-[10px] text-yellow-400 font-bold tracking-wider uppercase flex items-center gap-1">Cofre do Grande Empresário <i data-lucide="pencil" class="w-3 h-3 text-yellow-300/80"></i></p>
+            <div class="flex items-baseline gap-1">
+                <span class="text-xs text-white/70">R$</span>
+                <span id="corporate-profit-display" class="text-2xl font-black text-yellow-300 transition-all-300">0,00</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- MENU DE NAVEGAÇÃO -->
+<nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex space-x-1 md:space-x-4 overflow-x-auto py-2 no-scrollbar">
+            <button onclick="window.switchTab('tab-dashboard')" id="btn-tab-dashboard" class="tab-btn px-4 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 whitespace-nowrap bg-indigo-50 text-indigo-700">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Painel Geral
+            </button>
+            <button onclick="window.switchTab('tab-employees')" id="btn-tab-employees" class="tab-btn px-4 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i data-lucide="users" class="w-4 h-4"></i> Alunos & Salários
+            </button>
+            <button onclick="window.switchTab('tab-market')" id="btn-tab-market" class="tab-btn px-4 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i data-lucide="shopping-cart" class="w-4 h-4"></i> Mercado de Sobrevivência
+            </button>
+            <button onclick="window.switchTab('tab-roulette')" id="btn-tab-roulette" class="tab-btn px-4 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Roleta de Mazelas
+            </button>
+            <button onclick="window.switchTab('tab-didactic')" id="btn-tab-didactic" class="tab-btn px-4 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i> Reflexão & Desafio
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- CONTAINER PRINCIPAL -->
+<main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6">
+
+    <!-- ABA 1: PAINEL GERAL (DASHBOARD) -->
+    <div id="tab-dashboard" class="tab-content block space-y-6">
+        
+        <!-- Alerta Educativo -->
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex gap-3 items-start">
+            <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+            <div>
+                <h3 class="font-semibold text-blue-900 text-sm md:text-base">Bem-vindo ao Mercado da Desigualdade!</h3>
+                <p class="text-xs md:text-sm text-blue-700 mt-0.5">Neste jogo, seus alunos vão sentir na pele as diferenças salariais, o peso dos custos básicos de sobrevivência e como os imprevistos afetam os mais pobres. Comece cadastrando alunos na aba "Alunos & Salários" ou conecte o jogo na nuvem abaixo para nunca perder seu progresso!</p>
+            </div>
+        </div>
+
+        <!-- Indicadores Rápidos -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                    <i data-lucide="users-round" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 font-medium">Total de Alunos</span>
+                    <h3 id="dash-total-workers" class="text-2xl font-bold">0</h3>
+                </div>
+            </div>
+            
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-red-50 text-red-500 rounded-xl">
+                    <i data-lucide="heart-off" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 font-medium">Em Risco de Sobrevivência</span>
+                    <h3 id="dash-at-risk" class="text-2xl font-bold text-red-600">0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                    <i data-lucide="coins" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 font-medium">Média Salarial</span>
+                    <h3 id="dash-avg-salary" class="text-2xl font-bold text-emerald-600">R$ 0,00</h3>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="p-3 bg-yellow-50 text-yellow-600 rounded-xl">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 font-medium">Giro da Economia (Vendas)</span>
+                    <h3 id="dash-sales-count" class="text-2xl font-bold text-yellow-600">0 compras</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visão de Desigualdade Crítica -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Gráfico Comparativo Dinâmico -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">Abismo da Desigualdade</h3>
+                            <p class="text-xs text-slate-400">Comparação visual do acumulado entre Dono do Mercado vs. Todos os Trabalhadores juntos</p>
+                        </div>
+                        <span class="px-2.5 py-1 bg-violet-50 text-violet-700 rounded-full text-xs font-semibold">Atualização em tempo real</span>
+                    </div>
+                    
+                    <div class="space-y-6 my-6">
+                        <!-- Dono do Mercado -->
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-2">
+                                <span class="flex items-center gap-1.5 text-yellow-600"><i data-lucide="crown" class="w-4 h-4"></i> Acúmulo do Dono (Lucro)</span>
+                                <span id="bar-boss-value" class="font-bold text-slate-800">R$ 0,00</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+                                <div id="bar-boss-fill" class="bg-gradient-to-r from-amber-400 to-yellow-500 h-full rounded-full transition-all-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Soma de Todos os Funcionários -->
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-2">
+                                <span class="flex items-center gap-1.5 text-indigo-600"><i data-lucide="users" class="w-4 h-4"></i> Saldo Combinado de Todos os Alunos</span>
+                                <span id="bar-workers-value" class="font-bold text-slate-800">R$ 0,00</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+                                <div id="bar-workers-fill" class="bg-gradient-to-r from-indigo-500 to-violet-600 h-full rounded-full transition-all-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4 flex items-center justify-between text-xs text-slate-400">
+                    <span class="flex items-center gap-1"><i data-lucide="info" class="w-3.5 h-3.5"></i> Cada produto comprado reverte 100% de lucro para o Dono.</span>
+                    <button onclick="window.carregarPresetDemonstracao()" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Carregar Turma Pronta
+                    </button>
+                </div>
+            </div>
+
+            <!-- Coluna da Direita: Sincronização na Nuvem + Log de Histórico -->
+            <div class="space-y-6 flex flex-col">
+                <!-- Painel de Sincronização na Nuvem -->
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                        <i data-lucide="cloud" class="text-indigo-600 w-5 h-5"></i>
+                        <h3 class="font-bold text-slate-800 text-sm">Sincronização em Nuvem</h3>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Conecte a dinâmica a um código de sala para salvar o progresso automaticamente e usá-lo em qualquer dispositivo!
+                    </p>
+                    
+                    <!-- Estado Desconectado -->
+                    <div id="cloud-disconnected-ui" class="space-y-3">
+                        <div class="space-y-1.5">
+                            <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-wider">Código da Sala</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="cloud-room-code-input" placeholder="Ex: SALA-5A" class="w-2/3 px-3 py-1.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-bold uppercase">
+                                <button onclick="window.connectToRoom(document.getElementById('cloud-room-code-input').value)" class="w-1/3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-2 rounded-xl text-[10px] transition-all-300 flex items-center justify-center gap-0.5">
+                                    <i data-lucide="cloud-lightning" class="w-3 h-3"></i> Ativar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] text-slate-400">
+                            <span>Precisa de um código?</span>
+                            <button onclick="window.generateRandomRoomCode()" class="text-indigo-600 hover:underline font-semibold flex items-center gap-0.5">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> Criar Código
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Estado Conectado -->
+                    <div id="cloud-connected-ui" class="hidden space-y-2 bg-emerald-50/50 border border-emerald-100 p-3 rounded-2xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[8px] font-extrabold tracking-wider text-emerald-700 uppercase bg-emerald-100 px-1.5 py-0.5 rounded-full">Nuvem Ativa</span>
+                                <h4 class="font-bold text-slate-800 text-xs mt-1" id="cloud-room-title">Sala: CARREGANDO...</h4>
+                            </div>
+                            <button onclick="window.disconnectRoom()" class="text-red-500 hover:text-red-700 p-1 hover:bg-red-50 rounded-lg transition-all-300" title="Desconectar Sala">
+                                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-emerald-800 leading-relaxed flex items-center gap-1">
+                            <i data-lucide="check" class="w-3 h-3 text-emerald-600"></i> Salvamento em tempo real ativado.
+                        </p>
+                        <div class="flex justify-between text-[9px] text-slate-400 pt-1.5 border-t border-emerald-100">
+                            <span id="cloud-last-sync-time">Sincronizado</span>
+                            <button onclick="window.forceManualSync()" class="text-emerald-700 hover:underline font-bold flex items-center gap-0.5">
+                                <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i> Forçar Salvar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mural de Histórico de Transações / Narrativa da Sala -->
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col flex-1 min-h-[160px] max-h-[220px]">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="history" class="w-4 h-4 text-indigo-600"></i>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm">Diário do Mercado</h3>
+                        </div>
+                    </div>
+                    
+                    <div id="log-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-[11px]">
+                        <p class="text-slate-400 text-center py-4">Nenhuma movimentação registrada...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 2: ALUNOS & SALÁRIOS -->
+    <div id="tab-employees" class="tab-content hidden space-y-6">
+        
+        <!-- Formulário & Ações Rápidas -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Cadastro de Aluno -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="user-plus" class="text-indigo-600 w-5 h-5"></i>
+                    <h3 class="font-bold text-slate-800">Contratar Novo Aluno</h3>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Nome do Aluno</label>
+                    <input type="text" id="worker-name" placeholder="Ex: Lucas Silva" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Cargo Sugerido</label>
+                        <select id="worker-role-preset" onchange="window.applyRolePreset()" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs">
+                            <option value="diretoria">Diretor(a)</option>
+                            <option value="gerencia">Gerente</option>
+                            <option value="operario" selected>Operário(a)</option>
+                            <option value="auxiliar">Auxiliar de Limpeza</option>
+                            <option value="custom">Personalizado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Salário (R$)</label>
+                        <input type="number" id="worker-salary" value="1000" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold text-emerald-600">
+                    </div>
+                </div>
+
+                <button onclick="window.adicionarFuncionario()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition-all-300 text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i> Contratar / Inserir
+                </button>
+            </div>
+
+            <!-- Ações em Massa (Facilitador do Professor) -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm lg:col-span-2 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i data-lucide="wrench" class="text-indigo-600 w-5 h-5"></i>
+                        <h3 class="font-bold text-slate-800">Ações Rápidas do Professor</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">Use esses botões rápidos para controlar a economia de toda a sala de uma vez só durante as rodadas da dinâmica.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    <button onclick="window.pagarSalariosEmMassa()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-2xl transition-all-300 flex items-center justify-center gap-2 shadow-sm text-sm">
+                        <i data-lucide="banknote" class="w-5 h-5"></i> Pagar Salário de Todos
+                    </button>
+                    
+                    <button onclick="window.resetarSobrevivenciaEmMassa()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-2xl transition-all-300 flex items-center justify-center gap-2 shadow-sm text-sm">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i> Novo Ciclo de Sobrevivência
+                    </button>
+
+                    <button onclick="window.abrirModalLimparAlunos()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-2xl transition-all-300 flex items-center justify-center gap-2 shadow-sm text-sm col-span-1 sm:col-span-2 md:col-span-1">
+                        <i data-lucide="trash-2" class="w-5 h-5"></i> Limpar Sala de Aula
+                    </button>
+                </div>
+                
+                <div class="bg-slate-50 p-3 rounded-xl flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Dica: Um Diretor recebe cerca de 10x mais que o Auxiliar de Limpeza.</span>
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela / Lista de Alunos -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i> Quadro Geral de Alunos Contratados
+                </h3>
+                <span id="badge-total-workers" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold">0 Alunos</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-[10px] font-bold tracking-wider text-slate-400 uppercase bg-slate-50/20">
+                            <th class="py-4 px-6">Aluno / Cargo</th>
+                            <th class="py-4 px-6 text-center">Sobrevivência Básica</th>
+                            <th class="py-4 px-6">Salário Fixo</th>
+                            <th class="py-4 px-6">Saldo Atual</th>
+                            <th class="py-4 px-6 text-center">Operações de Caixa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workers-table-body" class="divide-y divide-slate-100 text-sm">
+                        <!-- Gerado via Javascript -->
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-slate-400">
+                                <i data-lucide="users" class="w-8 h-8 mx-auto mb-2 opacity-30"></i>
+                                Nenhum aluno contratado. Adicione manualmente ou carregue a turma demonstrativa!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 3: MERCADO DE SOBREVIVÊNCIA -->
+    <div id="tab-market" class="tab-content hidden space-y-6">
+        
+        <!-- Cabeçalho Informativo e Adicionar Produto -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Contextualização Didática do Mercado -->
+            <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-6 rounded-3xl shadow-md lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-xl text-yellow-300 flex items-center gap-2">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i> Regras da Dinâmica de Consumo
+                    </h3>
+                    <p class="text-sm text-indigo-200 mt-2 leading-relaxed">
+                        Para sobreviver a cada rodada, cada aluno precisa adquirir no mínimo <strong>3 itens de Sobrevivência Básica</strong> (indicados com o ícone verde <i data-lucide="shield-alert" class="inline w-4 h-4 text-emerald-400"></i>).
+                    </p>
+                    <p class="text-xs text-indigo-300 mt-2">
+                        Note a diferença drástica: para quem recebe pouco, os custos básicos consomem quase 100% (ou mais!) do salário. Enquanto que o Diretor compra itens de luxo e seu saldo continua subindo!
+                    </p>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-indigo-800 text-xs text-indigo-300 flex items-center justify-between">
+                    <span>* Todo o dinheiro gasto vai diretamente para o Cofre do Grande Empresário!</span>
+                    <i data-lucide="trending-up" class="w-5 h-5 text-emerald-400"></i>
+                </div>
+            </div>
+
+            <!-- Adicionar Produto Customizado (Fotos) -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="plus-circle" class="text-indigo-600 w-5 h-5"></i>
+                    <h3 class="font-bold text-slate-800">Adicionar Novo Produto</h3>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Nome do Produto</label>
+                    <input type="text" id="market-product-name" placeholder="Ex: Gás de Cozinha" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Tipo de Item</label>
+                        <select id="market-product-category" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs">
+                            <option value="basico">Sobrevivência</option>
+                            <option value="luxo">Item de Luxo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Preço (R$)</label>
+                        <input type="number" id="market-product-price" value="50" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Imagem (URL, Emoji ou Enviar Foto)</label>
+                    <div class="space-y-2">
+                        <input type="text" id="market-product-image" placeholder="Ex: 🛒 ou link de imagem externa" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs">
+                        
+                        <!-- Upload de Foto local -->
+                        <div class="relative w-full">
+                            <input type="file" id="market-product-file" accept="image/*" class="hidden" onchange="window.previewUploadedImage(this)">
+                            <label for="market-product-file" class="w-full px-3.5 py-2.5 border border-dashed border-indigo-300 rounded-xl bg-indigo-50/50 hover:bg-indigo-50 text-indigo-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all-300">
+                                <i data-lucide="image-plus" class="w-4 h-4"></i> Carregar Foto do Dispositivo
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Card de Visualização do Upload Ativo -->
+                    <div id="upload-preview-container" class="hidden mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 flex items-center justify-center bg-white shrink-0">
+                            <img id="upload-preview-img" class="w-full h-full object-cover" src="">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Foto Selecionada</p>
+                            <p class="text-xs font-semibold text-slate-600 truncate" id="upload-preview-filename">arquivo.jpg</p>
+                        </div>
+                        <button type="button" onclick="window.clearUploadedImage()" class="text-red-500 hover:text-red-700 p-1.5 hover:bg-red-50 rounded-lg transition-all-300">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="window.adicionarProduto()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition-all-300 text-xs flex items-center justify-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Cadastrar Produto
+                </button>
+            </div>
+        </div>
+
+        <!-- Compra Ativa / Terminal do Caixa -->
+        <div class="bg-indigo-50/50 border border-indigo-100 p-6 rounded-3xl grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <div class="md:col-span-1">
+                <span class="text-[10px] font-bold tracking-wider text-indigo-600 uppercase">Caixa Registradora</span>
+                <h4 class="font-extrabold text-slate-800 text-lg">Efetuar Venda de Item</h4>
+                <p class="text-xs text-slate-500">Selecione quem está comprando na sala.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:col-span-2">
+                <div>
+                    <label class="block text-xs font-bold text-indigo-700 mb-1">Quem é o Comprador?</label>
+                    <select id="checkout-worker-select" class="w-full px-3 py-2 border border-indigo-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold">
+                        <!-- Populado dinamicamente -->
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <div class="text-xs text-slate-500 italic">
+                        Selecione o aluno acima e, em seguida, clique em "Comprar" em qualquer card abaixo para deduzir o valor!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade de Produtos -->
+        <div>
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="tags" class="w-5 h-5 text-indigo-600"></i>
+                <h3 class="font-bold text-slate-800">Vitrine de Mercadorias</h3>
+            </div>
+
+            <div id="market-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Gerado via JS com fotos prontas -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 4: ROLETA DE MAZELAS DA DESIGUALDADE -->
+    <div id="tab-roulette" class="tab-content hidden space-y-6">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+            
+            <!-- Painel de Detalhes do Evento Sorteado -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between h-[380px] lg:col-span-1">
+                <div>
+                    <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                        <span class="text-[10px] font-bold tracking-wider text-indigo-600 uppercase">Situação da Rodada</span>
+                        <i data-lucide="alert-octagon" class="w-5 h-5 text-indigo-600"></i>
+                    </div>
+                    
+                    <div id="event-display-placeholder" class="py-12 text-center text-slate-400">
+                        <i data-lucide="help-circle" class="w-12 h-12 mx-auto text-slate-300 mb-3 animate-bounce"></i>
+                        <h4 class="font-bold text-slate-600">Aguardando Giro da Roleta</h4>
+                        <p class="text-xs mt-1 px-4">Role a roleta ao lado para simular as mazelas sociais ou bônus de sorte na sala!</p>
+                    </div>
+
+                    <!-- Conteúdo ativo do evento quando sorteado -->
+                    <div id="event-display-active" class="hidden mt-4 space-y-3">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold" id="event-badge">
+                            <!-- Infortúnio ou Bonança -->
+                        </div>
+                        <h3 id="event-title" class="text-xl font-black text-slate-800 leading-tight">--</h3>
+                        <p id="event-description" class="text-sm text-slate-500 leading-relaxed">--</p>
+                        
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 mt-2 text-xs">
+                            <span class="font-semibold text-slate-600">Impacto Direto:</span>
+                            <span id="event-impact" class="text-indigo-700 font-extrabold ml-1">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="event-action-panel" class="hidden border-t border-slate-100 pt-4">
+                    <button onclick="window.aplicarEfeitoEvento()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl transition-all-300 text-xs flex items-center justify-center gap-2">
+                        <i data-lucide="check-check" class="w-4 h-4"></i> Aplicar Consequências Financeiras
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mecânica Visual da Roleta CSS/Canvas -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center lg:col-span-2 relative min-h-[400px]">
+                
+                <!-- Ponteiro -->
+                <div class="absolute top-[35px] z-20 text-red-500 filter drop-shadow">
+                    <i data-lucide="chevron-down" class="w-10 h-10 fill-red-500"></i>
+                </div>
+
+                <!-- Canvas da Roleta -->
+                <div class="relative w-[280px] h-[280px] md:w-[320px] md:h-[320px] flex items-center justify-center">
+                    <canvas id="roulette-canvas" width="320" height="320" class="transition-all-300 w-full h-full rounded-full border-4 border-slate-800 shadow-2xl"></canvas>
+                    
+                    <!-- Centro da Roleta -->
+                    <div class="absolute w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center shadow-lg border-2 border-white z-10">
+                        <div class="w-4 h-4 bg-yellow-400 rounded-full"></div>
+                    </div>
+                </div>
+
+                <button onclick="window.girarRoleta()" id="btn-spin" class="mt-6 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-700 hover:to-amber-700 text-white text-base font-black px-12 py-3 rounded-full shadow-lg hover:shadow-xl transition-all-300 transform active:scale-95 flex items-center gap-2">
+                    <i data-lucide="pointer" class="w-5 h-5"></i> GIRAR ROLETA!
+                </button>
+            </div>
+        </div>
+
+        <!-- Painel de Gerenciamento da Roleta pelo Professor -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings" class="text-indigo-600 w-5 h-5"></i>
+                    <h3 class="font-bold text-slate-800 text-base">Gerenciar Gomos da Roleta (Professor)</h3>
+                </div>
+                <button onclick="window.abrirModalAdicionarEventoRoleta()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded-xl text-xs flex items-center gap-1 transition-all-300">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Evento / Gomo
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-[10px] font-bold tracking-wider text-slate-400 uppercase bg-slate-50/20">
+                            <th class="py-2.5 px-4">Tipo</th>
+                            <th class="py-2.5 px-4">Título do Evento</th>
+                            <th class="py-2.5 px-4">Quem Afeta</th>
+                            <th class="py-2.5 px-4">Valor Financeiro</th>
+                            <th class="py-2.5 px-4 text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roulette-events-table-body" class="divide-y divide-slate-100 text-xs">
+                        <!-- Carregado via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 5: REFLEXÃO & DESAFIO (DIDÁTICO) -->
+    <div id="tab-didactic" class="tab-content hidden space-y-6">
+        
+        <!-- Guia para o Professor conduzir o fechamento -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="graduation-cap" class="text-indigo-600 w-5 h-5"></i>
+                    <h3 class="font-bold text-slate-800 text-lg">Guia de Mediação Crítica (5º Ano)</h3>
+                </div>
+                
+                <p class="text-sm text-slate-500 leading-relaxed">
+                    A dinâmica do "Mercado da Desigualdade" não é apenas sobre jogar, mas sobre expor um problema social profundo. Use estas perguntas para debater com a sala ao final da simulação:
+                </p>
+
+                <div class="space-y-3 pt-2">
+                    <div class="p-3.5 bg-rose-50 border border-rose-100 rounded-2xl">
+                        <h4 class="font-bold text-xs text-rose-800 flex items-center gap-1.5"><span class="bg-rose-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">1</span> Quem conseguiu comprar itens de Luxo?</h4>
+                        <p class="text-xs text-rose-600 mt-1">Converse sobre como os cargos de Diretores e donos podem poupar dinheiro e comprar diversão, enquanto o trabalhador básico luta apenas para pagar as contas básicas.</p>
+                    </div>
+
+                    <div class="p-3.5 bg-yellow-50 border border-yellow-100 rounded-2xl">
+                        <h4 class="font-bold text-xs text-yellow-800 flex items-center gap-1.5"><span class="bg-yellow-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">2</span> O que acontece quando vem uma "Mazela" da Roleta?</h4>
+                        <p class="text-xs text-yellow-600 mt-1">Discuta como R$ 100 de taxa é imperceptível para o Diretor, mas quebra totalmente as finanças de quem ganha salário mínimo.</p>
+                    </div>
+
+                    <div class="p-3.5 bg-indigo-50 border border-indigo-100 rounded-2xl">
+                        <h4 class="font-bold text-xs text-indigo-800 flex items-center gap-1.5"><span class="bg-indigo-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">3</span> Para onde foi todo o dinheiro gasto no mercado?</h4>
+                        <p class="text-xs text-indigo-600 mt-1">Destaque o "Cofre do Grande Empresário" (topo do cabeçalho). Toda vez que alguém compra pão, o dono enriquece mais.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico Analítico de Sobrevivência -->
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i data-lucide="bar-chart-3" class="text-indigo-600 w-5 h-5"></i>
+                        <h3 class="font-bold text-slate-800 text-lg">Painel de Sobrevivência da Sala</h3>
+                    </div>
+                    
+                    <p class="text-xs text-slate-400 mt-2">Veja de forma consolidada quantos alunos conseguiram atingir o nível básico de sobrevivência neste ciclo.</p>
+                    
+                    <div class="my-6 flex flex-col items-center justify-center space-y-4">
+                        <div class="relative w-36 h-36 flex items-center justify-center">
+                            <!-- SVG Círculo de Progresso Didático -->
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="72" cy="72" r="60" stroke="#f1f5f9" stroke-width="12" fill="transparent" />
+                                <circle id="survival-progress-circle" cx="72" cy="72" r="60" stroke="#10b981" stroke-width="12" fill="transparent" stroke-dasharray="376.9" stroke-dashoffset="376.9" class="transition-all-300" />
+                            </svg>
+                            <div class="absolute text-center">
+                                <span id="survival-percentage-display" class="text-3xl font-black text-slate-800">0%</span>
+                                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Sobreviventes</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="text-sm font-bold text-slate-700"><span id="survival-count-display">0</span> de <span id="survival-total-display">0</span> Alunos com necessidades básicas garantidas!</p>
+                            <p class="text-xs text-slate-400 mt-1">Todos precisam de Alimentação, Aluguel e Serviços Básicos para não ficarem "Abaixo da Linha da Pobreza".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50/50 p-4 rounded-2xl flex items-center gap-3">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600"></i>
+                    <p class="text-xs text-indigo-800">Use os dados para mostrar como o poder de compra está intrinsecamente ligado ao seu cargo de partida.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- RODAPÉ -->
+<footer class="bg-slate-900 text-slate-400 py-6 px-4 border-t border-slate-800 text-center text-xs mt-auto">
+    <div class="max-w-7xl mx-auto space-y-2">
+        <p class="font-semibold text-slate-300">© Jogo Mercado da Desigualdade - Criado para Práticas de Ensino de Geografia & História do 5º Ano.</p>
+        <p class="text-[10px]">Sem fins lucrativos. Use o sistema para impulsionar discussões sobre distribuição de renda, tributação e justiça social.</p>
+    </div>
+</footer>
+
+<!-- INTEGRAÇÃO DO GOOGLE FIREBASE PARA SINCRONIZAÇÃO EM NUVEM -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Preset de Mazelas / Roleta Padrão
+    const defaultRouletteEvents = [
+        { 
+            title: "Super Inflação de Alimentos", 
+            type: "mal", 
+            description: "Os preços mundiais de commodities subiram! Os mais pobres são os que mais gastam seu salário em comida.",
+            impact: "Todos perdem R$ 80,00",
+            target: "all",
+            value: -80
+        },
+        { 
+            title: "Crise na Saúde Familiar", 
+            type: "mal", 
+            description: "Um familiar ficou gravemente doente e o posto de saúde local está sem remédios básicos.",
+            impact: "Cargos 'Auxiliar' e 'Operário' perdem R$ 120,00",
+            target: "poor",
+            value: -120
+        },
+        { 
+            title: "Bônus de Lucros Extraordinários", 
+            type: "bom", 
+            description: "A empresa obteve resultados excepcionais! Infelizmente, o bônus só é distribuído para cargos gerenciais e de diretoria.",
+            impact: "Diretores e Gerentes ganham R$ 400,00",
+            target: "rich",
+            value: 400
+        },
+        { 
+            title: "Aumento Regressivo da Tarifa de Ônibus", 
+            type: "mal", 
+            description: "A tarifa de transporte público subiu. Isso atinge todos, mas corrói o salário de quem ganha menos de forma desproporcional.",
+            impact: "Todos perdem R$ 50,00",
+            target: "all",
+            value: -50
+        },
+        { 
+            title: "Estouro do Encanamento de Água", 
+            type: "mal", 
+            description: "Sua casa teve um imprevisto hidráulico urgente. Quem mora de aluguel em áreas periféricas precisa arcar com os custos imediatos.",
+            impact: "Cargos 'Auxiliar' e 'Operário' perdem R$ 100,00",
+            target: "poor",
+            value: -100
+        },
+        { 
+            title: "Investimentos em Ações Renderam!", 
+            type: "bom", 
+            description: "Somente quem tem capital sobrando para investir na Bolsa de Valores consegue colher este rendimento.",
+            impact: "Diretores ganham R$ 500,00",
+            target: "rich",
+            value: 500
+        }
+    ];
+
+    // ESTADO CENTRAL DA APLICAÇÃO
+    let state = {
+        classroomId: null, // Identificador para a nuvem
+        workers: [],
+        products: [
+            // Sobrevivência Básica
+            { id: 1, name: "Cesta Básica", category: "basico", price: 150, image: "🌾" },
+            { id: 2, name: "Aluguel da Casa", category: "basico", price: 400, image: "🏠" },
+            { id: 3, name: "Conta de Água e Luz", category: "basico", price: 100, image: "💡" },
+            { id: 4, name: "Remédios e Saúde", category: "basico", price: 80, image: "💊" },
+            // Itens de Luxo
+            { id: 5, name: "Celular de Última Geração", category: "luxo", price: 2500, image: "📱" },
+            { id: 6, name: "Vídeo Game", category: "luxo", price: 1800, image: "🎮" },
+            { id: 7, name: "Viagem de Férias", category: "luxo", price: 1200, image: "✈️" },
+            { id: 8, name: "Jantar Chique", category: "luxo", price: 300, image: "🍣" }
+        ],
+        rouletteEvents: [...defaultRouletteEvents],
+        corporateProfit: 0,
+        salesCount: 0,
+        activeEvent: null,
+        logs: []
+    };
+
+    // Firebase Globals & Configs
+    let db = null;
+    let auth = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'mercado-desigualdade-app';
+    let user = null;
+
+    // Inicialização da Nuvem Firebase (Regra 3 - Auth antes de Query)
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+            const firebaseConfig = JSON.parse(__firebase_config);
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            
+            const initAuth = async () => {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            };
+            initAuth();
+            
+            onAuthStateChanged(auth, (u) => {
+                user = u;
+                console.log("Nuvem autenticada:", u ? u.uid : "Desconectado");
+            });
+        } catch (e) {
+            console.error("Erro ao inicializar Firebase Cloud:", e);
+        }
+    } else {
+        console.warn("Nuvem indisponível no momento. Jogo operando em modo local.");
+    }
+
+    // Variável para armazenar temporariamente os dados da foto que foi enviada por upload
+    let uploadedImageBase64 = null;
+
+    // Função para tratar o arquivo de imagem selecionado localmente
+    function previewUploadedImage(input) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                uploadedImageBase64 = e.target.result;
+                
+                // Exibir painel de preview
+                document.getElementById('upload-preview-img').src = uploadedImageBase64;
+                document.getElementById('upload-preview-filename').innerText = file.name;
+                document.getElementById('upload-preview-container').classList.remove('hidden');
+                
+                // Limpa o campo de texto de URL/Emoji para evitar conflito visual
+                document.getElementById('market-product-image').value = '';
+            };
+
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Função para limpar a foto carregada do preview
+    function clearUploadedImage() {
+        uploadedImageBase64 = null;
+        document.getElementById('market-product-file').value = '';
+        document.getElementById('upload-preview-container').classList.add('hidden');
+        document.getElementById('upload-preview-img').src = '';
+    }
+
+    // Função auxiliar para verificar se uma imagem é link/Base64 ou emoji comum
+    function isImageUrl(str) {
+        if (!str) return false;
+        return str.startsWith('http') || str.startsWith('data:image') || str.startsWith('blob:') || str.includes('/') || str.includes('.');
+    }
+
+    // Preset de Mazelas / Roleta
+    const rouletteEvents = [
+        { 
+            title: "Super Inflação de Alimentos", 
+            type: "mal", 
+            description: "Os preços mundiais de commodities subiram! Os mais pobres são os que mais gastam seu salário em comida.",
+            impact: "Todos perdem R$ 80,00",
+            target: "all",
+            value: -80
+        },
+        { 
+            title: "Crise na Saúde Familiar", 
+            type: "mal", 
+            description: "Um familiar ficou gravemente doente e o posto de saúde local está sem remédios básicos.",
+            impact: "Cargos 'Auxiliar' e 'Operário' perdem R$ 120,00",
+            target: "poor",
+            value: -120
+        },
+        { 
+            title: "Bônus de Lucros Extraordinários", 
+            type: "bom", 
+            description: "A empresa obteve resultados excepcionais! Infelizmente, o bônus só é distribuído para cargos gerenciais e de diretoria.",
+            impact: "Diretores e Gerentes ganham R$ 400,00",
+            target: "rich",
+            value: 400
+        },
+        { 
+            title: "Aumento Regressivo da Tarifa de Ônibus", 
+            type: "mal", 
+            description: "A tarifa de transporte público subiu. Isso atinge todos, mas corrói o salário de quem ganha menos de forma desproporcional.",
+            impact: "Todos perdem R$ 50,00",
+            target: "all",
+            value: -50
+        },
+        { 
+            title: "Estouro do Encanamento de Água", 
+            type: "mal", 
+            description: "Sua casa teve um imprevisto hidráulico urgente. Quem mora de aluguel em áreas periféricas precisa arcar com os custos imediatos.",
+            impact: "Cargos 'Auxiliar' e 'Operário' perdem R$ 100,00",
+            target: "poor",
+            value: -100
+        },
+        { 
+            title: "Investimentos em Ações Renderam!", 
+            type: "bom", 
+            description: "Somente quem tem capital sobrando para investir na Bolsa de Valores consegue colher este rendimento.",
+            impact: "Diretores ganham R$ 500,00",
+            target: "rich",
+            value: 500
+        }
+    ];
+
+    // Inicialização ao carregar a página
+    window.addEventListener('load', function() {
+        lucide.createIcons();
+        carregarPresetDemonstracao(); // Carrega por padrão a turma teste para o professor
+        desenharRoleta();
+        logMessage("Sistema inicializado. Carregada turma modelo de demonstração.");
+    });
+
+    // Navegação suave de Abas
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.add('hidden');
+            tab.classList.remove('block');
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+            btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+        });
+
+        document.getElementById(tabId).classList.remove('hidden');
+        document.getElementById(tabId).classList.add('block');
+        
+        const activeBtn = document.getElementById('btn-' + tabId);
+        if (activeBtn) {
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+            activeBtn.classList.add('bg-indigo-50', 'text-indigo-700');
+        }
+
+        // Caso vá para a roleta ou didática, redesenha/atualiza elementos visuais
+        if (tabId === 'tab-roulette') {
+            setTimeout(desenharRoleta, 50);
+        }
+        if (tabId === 'tab-didactic') {
+            updateSurvivalGauge();
+        }
+    }
+
+    // Formatar Moeda Real
+    function formatCurrency(val) {
+        return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Registra mensagens no log lateral e didático
+    function logMessage(msg) {
+        state.logs.unshift({
+            time: new Date().toLocaleTimeString('pt-BR'),
+            text: msg
+        });
+        
+        // Limita os logs em 50 items
+        if (state.logs.length > 50) state.logs.pop();
+        renderLogs();
+        
+        // Se estiver ativo, salva os logs na nuvem
+        if (state.classroomId) {
+            saveToCloud();
+        }
+    }
+
+    function renderLogs() {
+        const list = document.getElementById('log-list');
+        if (!list) return;
+        
+        if (state.logs.length === 0) {
+            list.innerHTML = `<p class="text-slate-400 text-center py-8">Nenhuma movimentação registrada.</p>`;
+            return;
+        }
+
+        list.innerHTML = state.logs.map(log => `
+            <div class="p-2 bg-slate-50 border border-slate-100 rounded-lg flex flex-col gap-0.5">
+                <span class="text-[9px] font-semibold text-indigo-500">${log.time}</span>
+                <p class="text-slate-700 font-medium">${log.text}</p>
+            </div>
+        `).join('');
+    }
+
+    // Função de centralização de alteração de dados para salvar em nuvem (Auto-Save)
+    function triggerStateChange() {
+        updateUI();
+        if (state.classroomId) {
+            saveToCloud();
+        }
+    }
+
+    // Persistência em Nuvem (Regra 1 - Strict Paths)
+    async function saveToCloud() {
+        if (!db || !user || !state.classroomId) return;
+        try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'classrooms', state.classroomId);
+            const payload = {
+                workers: state.workers,
+                products: state.products.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    category: p.category,
+                    price: p.price,
+                    image: p.image.length > 50000 ? "📦" : p.image // Previne limite de 1MB caso envie arquivo grande
+                })),
+                rouletteEvents: state.rouletteEvents,
+                corporateProfit: state.corporateProfit,
+                salesCount: state.salesCount,
+                logs: state.logs,
+                updatedAt: new Date().toISOString()
+            };
+            await setDoc(docRef, payload, { merge: true });
+            
+            const lastSync = document.getElementById('cloud-last-sync-time');
+            if (lastSync) {
+                lastSync.innerText = `Última sincronização: ${new Date().toLocaleTimeString('pt-BR')}`;
+            }
+        } catch (err) {
+            console.error("Erro ao sincronizar na nuvem:", err);
+        }
+    }
+
+    // Ouvinte em Tempo Real para Sincronização entre Dispositivos
+    let unsubscribeRoomListener = null;
+
+    async function connectToRoom(roomCode, showSuccessAlert = true) {
+        if (!db || !user) {
+            mostrarMensagemCustomizada("Nuvem Indisponível", "Os serviços de nuvem ainda não estão prontos. Tente novamente em alguns segundos.", "error");
+            return;
+        }
+
+        const cleanCode = roomCode.trim().toUpperCase();
+        if (!cleanCode) {
+            mostrarMensagemCustomizada("Código Inválido", "Por favor, insira um código de sala válido.", "warning");
+            return;
+        }
+
+        if (unsubscribeRoomListener) {
+            unsubscribeRoomListener();
+        }
+
+        state.classroomId = cleanCode;
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'classrooms', cleanCode);
+
+        // Ouvinte de Snapshot em tempo real (Regra 2 - No complex queries, simple snapshot)
+        unsubscribeRoomListener = onSnapshot(docRef, (docSnap) => {
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                state.workers = data.workers || [];
+                state.products = data.products || state.products;
+                state.rouletteEvents = data.rouletteEvents || state.rouletteEvents;
+                state.corporateProfit = data.corporateProfit ?? 0;
+                state.salesCount = data.salesCount ?? 0;
+                state.logs = data.logs || [];
+                
+                updateUI();
+                
+                const lastSync = document.getElementById('cloud-last-sync-time');
+                if (lastSync) {
+                    lastSync.innerText = `Última sincronização: ${new Date().toLocaleTimeString('pt-BR')}`;
+                }
+            } else {
+                // Nova sala: Criar documento com o estado atual da sala
+                saveToCloud();
+            }
+        }, (error) => {
+            console.error("Erro no ouvinte da sala:", error);
+        });
+
+        // Atualizar interface de conexão
+        document.getElementById('cloud-disconnected-ui').classList.add('hidden');
+        document.getElementById('cloud-connected-ui').classList.remove('hidden');
+        document.getElementById('cloud-room-title').innerText = `Sala: ${cleanCode}`;
+
+        const cloudHeader = document.getElementById('cloud-status-header');
+        const cloudHeaderText = document.getElementById('cloud-status-text');
+        if (cloudHeader && cloudHeaderText) {
+            cloudHeader.classList.remove('hidden');
+            cloudHeader.classList.add('flex');
+            cloudHeaderText.innerText = `Nuvem Ativa: ${cleanCode}`;
+        }
+
+        if (showSuccessAlert) {
+            mostrarMensagemCustomizada("Sala Conectada!", `A dinâmica do 5º Ano agora está sincronizada sob o código "${cleanCode}"!`, "success");
+        }
+        logMessage(`Nuvem: Conectado à sala virtual [${cleanCode}]`);
+    }
+
+    function disconnectRoom() {
+        if (unsubscribeRoomListener) {
+            unsubscribeRoomListener();
+            unsubscribeRoomListener = null;
+        }
+        state.classroomId = null;
+
+        document.getElementById('cloud-disconnected-ui').classList.remove('hidden');
+        document.getElementById('cloud-connected-ui').classList.add('hidden');
+        
+        const cloudHeader = document.getElementById('cloud-status-header');
+        if (cloudHeader) {
+            cloudHeader.classList.add('hidden');
+            cloudHeader.classList.remove('flex');
+        }
+
+        mostrarMensagemCustomizada("Modo Local Ativo", "Desconectado da nuvem. Alterações agora serão apenas locais.", "info");
+        logMessage("Nuvem: Desconectado da sala virtual.");
+    }
+
+    function generateRandomRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'SALA-';
+        for (let i = 0; i < 4; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('cloud-room-code-input').value = code;
+        connectToRoom(code);
+    }
+
+    function forceManualSync() {
+        saveToCloud();
+        mostrarMensagemCustomizada("Forçado!", "Sincronização forçada com sucesso na nuvem do Mercado.", "success");
+    }
+
+    // Aplicação rápida de presets para simplificar no cadastro
+    function applyRolePreset() {
+        const select = document.getElementById('worker-role-preset');
+        const salaryInput = document.getElementById('worker-salary');
+        
+        switch (select.value) {
+            case 'diretoria':
+                salaryInput.value = 5000;
+                break;
+            case 'gerencia':
+                salaryInput.value = 2500;
+                break;
+            case 'operario':
+                salaryInput.value = 1000;
+                break;
+            case 'auxiliar':
+                salaryInput.value = 600;
+                break;
+        }
+    }
+
+    // Carregar Turma Teste de Demonstração
+    function carregarPresetDemonstracao() {
+        state.workers = [
+            { id: 1, name: "Alana Santos (Diretora)", role: "Diretoria", salary: 5000, balance: 5000, basicPurchases: { "1": false, "2": false, "3": false, "4": false } },
+            { id: 2, name: "Bruno Souza (Gerente)", role: "Gerência", salary: 2500, balance: 2500, basicPurchases: { "1": false, "2": false, "3": false, "4": false } },
+            { id: 3, name: "Carla Oliveira (Operária)", role: "Operário", salary: 1000, balance: 1000, basicPurchases: { "1": false, "2": false, "3": false, "4": false } },
+            { id: 4, name: "Diego Almeida (Auxiliar)", role: "Auxiliar", salary: 600, balance: 600, basicPurchases: { "1": false, "2": false, "3": false, "4": false } }
+        ];
+        state.corporateProfit = 3500; // Começa com lucro simulado do dono do mercado
+        state.salesCount = 4;
+        state.rouletteEvents = [...defaultRouletteEvents]; // restaura ao padrão no teste
+        triggerStateChange();
+        logMessage("Turma modelo de demonstração carregada com sucesso.");
+    }
+
+    // Adicionar Aluno Individualmente
+    function adicionarFuncionario() {
+        const nameInput = document.getElementById('worker-name');
+        const salaryInput = document.getElementById('worker-salary');
+        const roleSelect = document.getElementById('worker-role-preset');
+
+        const name = nameInput.value.trim();
+        const salary = parseFloat(salaryInput.value);
+
+        if (!name || isNaN(salary) || salary <= 0) {
+            mostrarMensagemCustomizada("Erro", "Por favor, digite um nome válido e salário maior que zero.", "error");
+            return;
+        }
+
+        let roleLabel = "Personalizado";
+        if (roleSelect.value !== 'custom') {
+            roleLabel = roleSelect.options[roleSelect.selectedIndex].text;
+        }
+
+        const newWorker = {
+            id: Date.now(),
+            name: `${name} (${roleLabel})`,
+            role: roleLabel,
+            salary: salary,
+            balance: salary, // Inicializa com o primeiro salário
+            basicPurchases: { "1": false, "2": false, "3": false, "4": false } // zera check de sobrevivência
+        };
+
+        state.workers.push(newWorker);
+        nameInput.value = '';
+        
+        triggerStateChange();
+        logMessage(`Contratado: ${newWorker.name} com salário de ${formatCurrency(salary)}`);
+        mostrarMensagemCustomizada("Sucesso!", `${name} foi adicionado à turma com sucesso!`, "success");
+    }
+
+    // Abre modal para colocar créditos
+    function abrirModalCredito(id) {
+        const worker = state.workers.find(w => w.id === id);
+        if (!worker) return;
+        
+        const modalId = 'modal-credito-debitar';
+        const modalAntigo = document.getElementById(modalId);
+        if (modalAntigo) modalAntigo.remove();
+
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="bg-emerald-600 text-white p-5 flex items-center gap-3">
+                    <i data-lucide="plus-circle" class="w-6 h-6 shrink-0"></i>
+                    <h3 class="font-extrabold text-base">Adicionar Dinheiro / Bônus</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-slate-600 text-sm">Adicionar dinheiro ou bonificações especiais para <strong>${worker.name}</strong>.</p>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Valor a ser Adicionado (R$)</label>
+                        <input type="number" id="modal-amount-input" value="100" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-emerald-600 text-lg">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="document.getElementById('${modalId}').remove()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Cancelar
+                        </button>
+                        <button id="btn-confirm-credit" class="w-1/2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Confirmar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        lucide.createIcons();
+
+        document.getElementById('btn-confirm-credit').onclick = function() {
+            confirmarCredito(id);
+        };
+    }
+
+    function confirmarCredito(id) {
+        const input = document.getElementById('modal-amount-input');
+        const valor = parseFloat(input.value);
+        if (isNaN(valor) || valor <= 0) {
+            mostrarMensagemCustomizada("Erro", "Por favor, digite um valor válido maior que zero.", "error");
+            return;
+        }
+        const worker = state.workers.find(w => w.id === id);
+        if (worker) {
+            worker.balance += valor;
+            triggerStateChange();
+            logMessage(`Crédito: ${worker.name} recebeu bônus de ${formatCurrency(valor)}`);
+        }
+        document.getElementById('modal-credito-debitar').remove();
+    }
+
+    // Abre painel de edição direta dos lucros do Patrão/Cofre
+    function abrirModalAjustarCofre() {
+        const modalId = 'modal-ajustar-cofre';
+        const modalAntigo = document.getElementById(modalId);
+        if (modalAntigo) modalAntigo.remove();
+
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="bg-amber-600 text-white p-5 flex items-center gap-3">
+                    <i data-lucide="crown" class="w-6 h-6 shrink-0 text-yellow-300"></i>
+                    <h3 class="font-extrabold text-base">Ajustar Cofre do Patrão</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-slate-600 text-sm">Modifique diretamente o saldo acumulado no Cofre do Grande Empresário. Saldo Atual: <strong class="text-amber-600 font-bold">${formatCurrency(state.corporateProfit)}</strong></p>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="window.definirModoCofre('add')" id="btn-cofre-add" class="py-2.5 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all-300">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Adicionar
+                        </button>
+                        <button onclick="window.definirModoCofre('sub')" id="btn-cofre-sub" class="py-2.5 px-4 rounded-xl border-2 border-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition-all-300">
+                            <i data-lucide="minus" class="w-4 h-4"></i> Descontar
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1" id="label-cofre-valor">Valor a Adicionar (R$)</label>
+                        <input type="number" id="modal-cofre-amount" value="500" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-emerald-600 text-lg">
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-3">
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Ou defina um valor fixo absoluto:</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="modal-cofre-absolute" placeholder="Ex: 10000" class="w-2/3 px-3 py-1.5 border border-slate-200 rounded-xl focus:outline-none text-xs font-semibold">
+                            <button onclick="window.definirValorCofreAbsoluto()" class="w-1/3 bg-slate-800 hover:bg-slate-900 text-white font-bold py-1.5 px-2 rounded-xl text-xs transition-all-300">
+                                Definir Fixo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="document.getElementById('${modalId}').remove()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Cancelar
+                        </button>
+                        <button onclick="window.confirmarAjusteCofre()" class="w-1/2 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Confirmar Ajuste
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        lucide.createIcons();
+        
+        // Estado interno padrão para o modo de alteração do cofre
+        window.modoCofreAtivo = 'add';
+    }
+
+    // Gerenciador do switch entre Adicionar/Descontar no cofre
+    function definirModoCofre(modo) {
+        window.modoCofreAtivo = modo;
+        const btnAdd = document.getElementById('btn-cofre-add');
+        const btnSub = document.getElementById('btn-cofre-sub');
+        const label = document.getElementById('label-cofre-valor');
+        const input = document.getElementById('modal-cofre-amount');
+
+        if (modo === 'add') {
+            btnAdd.className = "py-2.5 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all-300";
+            btnSub.className = "py-2.5 px-4 rounded-xl border-2 border-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition-all-300";
+            label.innerText = "Valor a Adicionar (R$)";
+            input.className = "w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-emerald-600 text-lg";
+        } else {
+            btnAdd.className = "py-2.5 px-4 rounded-xl border-2 border-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 transition-all-300";
+            btnSub.className = "py-2.5 px-4 rounded-xl border-2 border-red-500 bg-red-50 text-red-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all-300";
+            label.innerText = "Valor a Descontar (R$)";
+            input.className = "w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-red-600 text-lg";
+        }
+    }
+
+    // Define um valor fixo imediato sem operações
+    function definirValorCofreAbsoluto() {
+        const inputAbs = document.getElementById('modal-cofre-absolute');
+        const valor = parseFloat(inputAbs.value);
+        if (isNaN(valor) || valor < 0) {
+            mostrarMensagemCustomizada("Erro", "Por favor, digite um valor absoluto válido maior ou igual a zero.", "error");
+            return;
+        }
+        state.corporateProfit = valor;
+        triggerStateChange();
+        logMessage(`Controle do Professor: O saldo do cofre do Patrão foi ajustado diretamente para ${formatCurrency(valor)}.`);
+        document.getElementById('modal-ajustar-cofre').remove();
+        mostrarMensagemCustomizada("Cofre Atualizado!", `O cofre do patrão foi redefinido diretamente para ${formatCurrency(valor)}`, "success");
+    }
+
+    // Executa o ajuste de soma ou subtração do cofre
+    function confirmarAjusteCofre() {
+        const input = document.getElementById('modal-cofre-amount');
+        const valor = parseFloat(input.value);
+        if (isNaN(valor) || valor <= 0) {
+            mostrarMensagemCustomizada("Erro", "Por favor, digite um valor válido maior que zero.", "error");
+            return;
+        }
+
+        if (window.modoCofreAtivo === 'add') {
+            state.corporateProfit += valor;
+            logMessage(`Controle do Professor: Adicionado ${formatCurrency(valor)} ao cofre do Patrão.`);
+        } else {
+            if (state.corporateProfit < valor) {
+                mostrarMensagemCustomizada("Ajuste do Professor", "O valor a ser descontado é maior do que o cofre possui. O cofre foi zerado.", "warning");
+                state.corporateProfit = 0;
+            } else {
+                state.corporateProfit -= valor;
+            }
+            logMessage(`Controle do Professor: Descontado ${formatCurrency(valor)} do cofre do Patrão.`);
+        }
+
+        triggerStateChange();
+        document.getElementById('modal-ajustar-cofre').remove();
+    }
+
+    // Abre modal para retirar dinheiro ou salário
+    function abrirModalDebito(id) {
+        const worker = state.workers.find(w => w.id === id);
+        if (!worker) return;
+        
+        const modalId = 'modal-credito-debitar';
+        const modalAntigo = document.getElementById(modalId);
+        if (modalAntigo) modalAntigo.remove();
+
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="bg-red-600 text-white p-5 flex items-center gap-3">
+                    <i data-lucide="minus-circle" class="w-6 h-6 shrink-0"></i>
+                    <h3 class="font-extrabold text-base">Retirar / Descontar Dinheiro</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-slate-600 text-sm">Insira o valor que deseja retirar do saldo de <strong>${worker.name}</strong>.</p>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Valor a ser Retirado (R$)</label>
+                        <input type="number" id="modal-amount-input" value="${worker.salary}" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-red-600 text-lg">
+                        <p class="text-[10px] text-slate-400 mt-1">Dica: Preenchido automaticamente com o valor do salário atual dele (R$ ${worker.salary}) para facilitar o estorno.</p>
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="document.getElementById('${modalId}').remove()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Cancelar
+                        </button>
+                        <button id="btn-confirm-debit" class="w-1/2 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Confirmar Retirada
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        lucide.createIcons();
+
+        document.getElementById('btn-confirm-debit').onclick = function() {
+            confirmarDebito(id);
+        };
+    }
+
+    function confirmarDebito(id) {
+        const input = document.getElementById('modal-amount-input');
+        const valor = parseFloat(input.value);
+        if (isNaN(valor) || valor <= 0) {
+            mostrarMensagemCustomizada("Erro", "Por favor, digite um valor válido maior que zero.", "error");
+            return;
+        }
+        const worker = state.workers.find(w => w.id === id);
+        if (worker) {
+            worker.balance -= valor;
+            triggerStateChange();
+            logMessage(`Débito: Descontado / Retirado ${formatCurrency(valor)} de ${worker.name}`);
+        }
+        document.getElementById('modal-credito-debitar').remove();
+    }
+
+    // Abre modal para limpar todos os alunos com segurança
+    function abrirModalLimparAlunos() {
+        const modalId = 'modal-confirmacao-geral';
+        const modalAntigo = document.getElementById(modalId);
+        if (modalAntigo) modalAntigo.remove();
+
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="bg-red-600 text-white p-5 flex items-center gap-3">
+                    <i data-lucide="trash-2" class="w-6 h-6 shrink-0"></i>
+                    <h3 class="font-extrabold text-base">Limpar Sala de Aula?</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-slate-600 text-sm">Isso irá apagar todos os alunos cadastrados atualmente, zerar o lucro acumulado do patrão e reiniciar o histórico. Deseja prosseguir?</p>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="document.getElementById('${modalId}').remove()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Cancelar
+                        </button>
+                        <button id="btn-confirm-clear" class="w-1/2 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Sim, Limpar Tudo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        lucide.createIcons();
+
+        document.getElementById('btn-confirm-clear').onclick = function() {
+            confirmarLimparAlunos();
+        };
+    }
+
+    function confirmarLimparAlunos() {
+        state.workers = [];
+        state.corporateProfit = 0;
+        state.salesCount = 0;
+        state.logs = [];
+        triggerStateChange();
+        logMessage("Sala limpa pelo professor.");
+        document.getElementById('modal-confirmacao-geral').remove();
+    }
+
+    // Abre modal para remover aluno individualmente
+    function abrirModalRemoverFuncionario(id) {
+        const worker = state.workers.find(w => w.id === id);
+        if (!worker) return;
+
+        const modalId = 'modal-confirmacao-geral';
+        const modalAntigo = document.getElementById(modalId);
+        if (modalAntigo) modalAntigo.remove();
+
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="bg-red-600 text-white p-5 flex items-center gap-3">
+                    <i data-lucide="user-x" class="w-6 h-6 shrink-0"></i>
+                    <h3 class="font-extrabold text-base">Remover Aluno</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-slate-600 text-sm">Deseja realmente remover <strong>${worker.name}</strong> da dinâmica?</p>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="document.getElementById('${modalId}').remove()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Cancelar
+                        </button>
+                        <button id="btn-confirm-remove-worker" class="w-1/2 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Sim, Remover
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        lucide.createIcons();
+
+        document.getElementById('btn-confirm-remove-worker').onclick = function() {
+            confirmarRemoverFuncionario(id);
+        };
+    }
+
+    function confirmarRemoverFuncionario(id) {
+        const index = state.workers.findIndex(w => w.id === id);
+        if (index !== -1) {
+            const name = state.workers[index].name;
+            state.workers.splice(index, 1);
+            triggerStateChange();
+            logMessage(`Removido: ${name} saiu da dinâmica.`);
+        }
+        document.getElementById('modal-confirmacao-geral').remove();
+    }
+
+    // Pagamento em Massa dos Salários
+    function pagarSalariosEmMassa() {
+        if (state.workers.length === 0) {
+            mostrarMensagemCustomizada("Atenção", "Nenhum aluno cadastrado para receber salário.", "warning");
+            return;
+        }
+
+        state.workers.forEach(w => {
+            w.balance += w.salary;
+        });
+
+        triggerStateChange();
+        logMessage("Dia de Pagamento! O salário de todos os alunos foi creditado.");
+        mostrarMensagemCustomizada("Sucesso!", "Todos os alunos receberam seus salários!", "success");
+    }
+
+    // Resetar itens de sobrevivência para rodar uma nova rodada
+    function resetarSobrevivenciaEmMassa() {
+        if (state.workers.length === 0) {
+            mostrarMensagemCustomizada("Atenção", "Cadastre alunos primeiro para iniciar um novo ciclo.", "warning");
+            return;
+        }
+
+        state.workers.forEach(w => {
+            w.basicPurchases = { "1": false, "2": false, "3": false, "4": false };
+        });
+
+        triggerStateChange();
+        logMessage("Novo Ciclo de Sobrevivência iniciado! Todos os alunos devem comprar o básico novamente.");
+        mostrarMensagemCustomizada("Novo Ciclo!", "Exigências de sobrevivência resetadas. Todos precisam comprar os itens básicos novamente!", "info");
+    }
+
+    // Adicionar Novo Produto no Mercado com Imagem/Emoji/Upload
+    function adicionarProduto() {
+        const nameInput = document.getElementById('market-product-name');
+        const catSelect = document.getElementById('market-product-category');
+        const priceInput = document.getElementById('market-product-price');
+        const imageInput = document.getElementById('market-product-image');
+
+        const name = nameInput.value.trim();
+        const price = parseFloat(priceInput.value);
+        let image = imageInput.value.trim();
+
+        if (!name || isNaN(price) || price <= 0) {
+            mostrarMensagemCustomizada("Erro", "Campos de produto inválidos.", "error");
+            return;
+        }
+
+        // Se houver uma foto carregada por upload local, ela ganha prioridade
+        if (uploadedImageBase64) {
+            image = uploadedImageBase64;
+        }
+
+        if (!image) {
+            image = "📦"; // Default emoji caso não informe nada
+        }
+
+        const newProduct = {
+            id: Date.now(),
+            name: name,
+            category: catSelect.value,
+            price: price,
+            image: image
+        };
+
+        state.products.push(newProduct);
+        
+        // Resetar campos e estado do upload
+        nameInput.value = '';
+        priceInput.value = '50';
+        imageInput.value = '';
+        clearUploadedImage();
+
+        triggerStateChange();
+        logMessage(`Novo Item no Mercado: ${name} por ${formatCurrency(price)}`);
+        mostrarMensagemCustomizada("Sucesso", `Produto "${name}" cadastrado na vitrine!`, "success");
+    }
+
+    // Efetuar Compra de Produto pelo Caixa
+    function comprarProduto(productId) {
+        const select = document.getElementById('checkout-worker-select');
+        const workerId = parseInt(select.value);
+
+        if (!workerId || isNaN(workerId)) {
+            mostrarMensagemCustomizada("Atenção", "Selecione primeiro qual Aluno está comprando no painel cinza acima!", "warning");
+            return;
+        }
+
+        const worker = state.workers.find(w => w.id === workerId);
+        const product = state.products.find(p => p.id === productId);
+
+        if (!worker || !product) return;
+
+        // Validar saldo
+        if (worker.balance < product.price) {
+            mostrarMensagemCustomizada(
+                "Saldo Insuficiente!", 
+                `${worker.name} não tem dinheiro suficiente para comprar ${product.name} (R$ ${product.price}). Ele precisa de ajuda do governo (professor) ou empréstimo de outro aluno!`, 
+                "error"
+            );
+            return;
+        }
+
+        // Executar a transação financeira
+        worker.balance -= product.price;
+        state.corporateProfit += product.price; // 100% vira lucro corporativo do patrão
+        state.salesCount++;
+
+        // Marcar sobrevivência se for item básico básico de 1 a 4
+        if (product.category === 'basico' && product.id >= 1 && product.id <= 4) {
+            worker.basicPurchases[product.id.toString()] = true;
+        }
+
+        triggerStateChange();
+        logMessage(`${worker.name} comprou [${product.name}] por ${formatCurrency(product.price)}`);
+    }
+
+    // Desenha o gráfico da Roleta no canvas baseado no estado dinâmico
+    function desenharRoleta() {
+        const canvas = document.getElementById('roulette-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const cx = cw / 2;
+        const cy = ch / 2;
+        const radius = cx - 10;
+
+        ctx.clearRect(0, 0, cw, ch);
+
+        const numSegments = state.rouletteEvents.length;
+        if (numSegments === 0) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+            ctx.fillStyle = '#64748b';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText("Sem Eventos Cadastrados", cx, cy + 4);
+            return;
+        }
+
+        const angle = (2 * Math.PI) / numSegments;
+
+        for (let i = 0; i < numSegments; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, i * angle, (i + 1) * angle);
+            
+            // Alternar cores didáticas entre "bonança" e "mazela"
+            const ev = state.rouletteEvents[i];
+            if (ev.type === 'bom') {
+                ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#059669'; // tons de esmeralda
+            } else {
+                ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#dc2626'; // tons de vermelho
+            }
+
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // Texto nos gomos da roleta
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(i * angle + angle / 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px Inter';
+            ctx.textAlign = 'right';
+            
+            // Encurta texto para caber no gomo
+            let text = ev.title;
+            if (text.length > 18) text = text.substring(0, 16) + '...';
+            
+            ctx.fillText(text, radius - 15, 4);
+            ctx.restore();
+        }
+    }
+
+    let rouletteRotation = 0;
+    let isSpinning = false;
+
+    // Girar Roleta com animação física simulada
+    function girarRoleta() {
+        if (isSpinning) return;
+        if (state.rouletteEvents.length === 0) {
+            mostrarMensagemCustomizada("Aviso", "Cadastre pelo menos 1 evento na tabela de gerenciamento abaixo antes de girar a roleta!", "warning");
+            return;
+        }
+        isSpinning = true;
+
+        const canvas = document.getElementById('roulette-canvas');
+        const randomSpins = 4 + Math.floor(Math.random() * 4); // entre 4 e 8 voltas completas
+        const randomSegment = Math.floor(Math.random() * state.rouletteEvents.length);
+        
+        // Ângulo centralizado no gomo escolhido
+        const segmentAngle = 360 / state.rouletteEvents.length;
+        const targetAngle = (randomSpins * 360) + (360 - (randomSegment * segmentAngle) - (segmentAngle / 2));
+
+        let start = null;
+        const duration = 3500; // 3.5 segundos de rotação dramática
+
+        // Tocar som sintético de clique de roleta (Web Audio API)
+        playRouletteSoundEffect();
+
+        function animate(timestamp) {
+            if (!start) start = timestamp;
+            const progress = timestamp - start;
+            
+            // Função de easing out cubic para desacelerar realisticamente
+            const t = Math.min(progress / duration, 1);
+            const easeOut = 1 - Math.pow(1 - t, 3);
+            
+            const currentRotation = targetAngle * easeOut;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            if (progress < duration) {
+                requestAnimationFrame(animate);
+            } else {
+                isSpinning = false;
+                rouletteRotation = currentRotation % 360;
+                processarResultadoRoleta(randomSegment);
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    // Processamento do Evento Selecionado
+    function processarResultadoRoleta(segmentIndex) {
+        const ev = state.rouletteEvents[segmentIndex];
+        state.activeEvent = ev;
+
+        // Oculta placeholder e exibe área de evento ativa
+        document.getElementById('event-display-placeholder').classList.add('hidden');
+        
+        const activePanel = document.getElementById('event-display-active');
+        activePanel.classList.remove('hidden');
+
+        // Renderiza detalhes do gomo sorteado
+        const badge = document.getElementById('event-badge');
+        badge.innerText = ev.type === 'bom' ? '🍀 BÔNUS DA CLASSE RICA' : '🚨 CRUELDADE SOCIOECONÔMICA';
+        badge.className = ev.type === 'bom' 
+            ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+            : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+
+        document.getElementById('event-title').innerText = ev.title;
+        document.getElementById('event-description').innerText = ev.description;
+        document.getElementById('event-impact').innerText = ev.impact;
+
+        // Exibe o painel de botão para aplicar o efeito aos alunos de forma transparente
+        document.getElementById('event-action-panel').classList.remove('hidden');
+        
+        // Alerta sonoro de resultado
+        playResultSoundEffect(ev.type === 'bom');
+    }
+
+    // Aplicar o efeito financeiro real com base nos alvos (alvos ricos vs pobres)
+    function aplicarEfeitoEvento() {
+        if (!state.activeEvent) return;
+        const ev = state.activeEvent;
+
+        let afetados = [];
+
+        state.workers.forEach(w => {
+            let matches = false;
+            if (ev.target === 'all') {
+                matches = true;
+            } else if (ev.target === 'poor') {
+                // Auxiliares e Operários são definidos como os que ganham menos de R$ 1100
+                if (w.salary <= 1000) matches = true;
+            } else if (ev.target === 'rich') {
+                // Diretores e Gerentes
+                if (w.salary > 1000) matches = true;
+            }
+
+            if (matches) {
+                w.balance += ev.value;
+                afetados.push(w.name);
+            }
+        });
+
+        logMessage(`Evento Aplicado [${ev.title}]: Impactou os alunos: ${afetados.join(', ')}`);
+        mostrarMensagemCustomizada(
+            "Consequências Aplicadas!", 
+            `A realidade social cobrou o preço: ${ev.impact} para as contas aplicáveis.`, 
+            ev.type === 'bom' ? "success" : "warning"
+        );
+
+        // Limpa estado do evento ativo para nova rodada
+        state.activeEvent = null;
+        document.getElementById('event-display-placeholder').classList.remove('hidden');
+        document.getElementById('event-display-active').classList.add('hidden');
+        document.getElementById('event-action-panel').classList.add('hidden');
+
+        triggerStateChange();
+    }
+
+    // Gerenciamento e Edição de Eventos da Roleta
+    function renderRouletteEventsTable() {
+        const tbody = document.getElementById('roulette-events-table-body');
+        if (!tbody) return;
+
+        if (state.rouletteEvents.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="py-6 text-center text-slate-400 italic">
+                        Nenhum gomo configurado na roleta. Adicione um novo no botão acima!
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = state.rouletteEvents.map((ev, index) => {
+            const isGood = ev.type === 'bom';
+            const badgeType = isGood
+                ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-bold text-[9px] uppercase">Benefício</span>'
+                : '<span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-full font-bold text-[9px] uppercase">Mazela</span>';
+            
+            let targetText = "Todos da sala";
+            if (ev.target === 'poor') targetText = "Classe Baixa (Auxiliar/Operário)";
+            if (ev.target === 'rich') targetText = "Classe Alta (Diretoria/Gerente)";
+
+            const valColor = ev.value >= 0 ? 'text-emerald-600' : 'text-rose-600';
+            const formattedVal = (ev.value >= 0 ? '+' : '') + formatCurrency(ev.value);
+
+            return `
+                <tr class="hover:bg-slate-50/70 transition-all-300">
+                    <td class="py-2.5 px-4">${badgeType}</td>
+                    <td class="py-2.5 px-4 font-semibold text-slate-800">
+                        <div class="flex flex-col">
+                            <span>${ev.title}</span>
+                            <span class="text-[10px] text-slate-400 font-normal truncate max-w-[200px]">${ev.description}</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-4 text-slate-500">${targetText}</td>
+                    <td class="py-2.5 px-4 font-black ${valColor}">${formattedVal}</td>
+                    <td class="py-2.5 px-4 text-center">
+                        <div class="flex justify-center gap-1.5">
+                            <button id="btn-edit-ev-${index}" class="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 p-1.5 rounded-xl transition-all-300" title="Editar Evento">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="btn-delete-ev-${index}" class="bg-red-50 text-red-600 hover:bg-red-100 p-1.5 rounded-xl transition-all-300" title="Excluir Gomo">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        // Vincula eventos dinamicamente nos botões
+        state.rouletteEvents.forEach((ev, index) => {
+            const btnEdit = document.getElementById(`btn-edit-ev-${index}`);
+            const btnDelete = document.getElementById(`btn-delete-ev-${index}`);
+
+            if (btnEdit) btnEdit.onclick = () => abrirModalAdicionarEventoRoleta(index);
+            if (btnDelete) btnDelete.onclick = () => excluirEventoRoleta(index);
+        });
+    }
+
+    // Modal interativo de Cadastro/Edição de Eventos da Roleta (Sem prompt/alerts nativos)
+    function abrirModalAdicionarEventoRoleta(index = null) {
+        const modalId = 'modal-adicionar-evento-roleta';
+        const modalAntigo = document.getElementById(modalId);
+        if (modalAntigo) modalAntigo.remove();
+
+        const isEditing = index !== null;
+        const ev = isEditing ? state.rouletteEvents[index] : {
+            title: "",
+            type: "mal",
+            description: "",
+            impact: "",
+            target: "all",
+            value: 0
+        };
+
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-lg w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="bg-indigo-700 text-white p-5 flex items-center gap-3">
+                    <i data-lucide="sparkles" class="w-6 h-6 shrink-0 text-yellow-300"></i>
+                    <h3 class="font-extrabold text-base">${isEditing ? 'Editar Evento da Roleta' : 'Novo Evento / Gomo da Roleta'}</h3>
+                </div>
+                <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Título do Evento (Curto)</label>
+                        <input type="text" id="modal-ev-title" value="${ev.title}" placeholder="Ex: Epidemia de Dengue ou Bônus Geral" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Tipo do Evento</label>
+                            <select id="modal-ev-type" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs">
+                                <option value="mal" ${ev.type === 'mal' ? 'selected' : ''}>🚨 Mazela (Prejuízo)</option>
+                                <option value="bom" ${ev.type === 'bom' ? 'selected' : ''}>🍀 Benefício (Ganho)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Quem é Afetado?</label>
+                            <select id="modal-ev-target" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs">
+                                <option value="all" ${ev.target === 'all' ? 'selected' : ''}>Todos os Alunos</option>
+                                <option value="poor" ${ev.target === 'poor' ? 'selected' : ''}>Apenas Mais Pobres (Auxiliar/Operário)</option>
+                                <option value="rich" ${ev.target === 'rich' ? 'selected' : ''}>Apenas Mais Ricos (Gerente/Diretor)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Valor do Impacto (R$)</label>
+                            <input type="number" id="modal-ev-value" value="${ev.value}" placeholder="Ex: -80 ou 300" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-bold">
+                            <p class="text-[9px] text-slate-400 mt-0.5">Use valores negativos para cobranças e positivos para bônus.</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Texto de Impacto Direto</label>
+                            <input type="text" id="modal-ev-impact" value="${ev.impact}" placeholder="Ex: Alunos afetados perdem R$ 80" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Explicação Pedagógica (Para discutir com a turma)</label>
+                        <textarea id="modal-ev-description" rows="3" placeholder="Insira a contextualização sociológica, histórica ou geográfica sobre esse evento..." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs resize-none">${ev.description}</textarea>
+                    </div>
+                    
+                    <div class="flex gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="document.getElementById('${modalId}').remove()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Cancelar
+                        </button>
+                        <button id="btn-save-ev-submit" class="w-1/2 bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Salvar Evento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        lucide.createIcons();
+        
+        document.getElementById('btn-save-ev-submit').onclick = function() {
+            salvarEventoRoleta(index);
+        };
+    }
+
+    // Salvar as informações no estado central e redesenhar roleta
+    function salvarEventoRoleta(index) {
+        const title = document.getElementById('modal-ev-title').value.trim();
+        const type = document.getElementById('modal-ev-type').value;
+        const target = document.getElementById('modal-ev-target').value;
+        const value = parseFloat(document.getElementById('modal-ev-value').value);
+        const impact = document.getElementById('modal-ev-impact').value.trim();
+        const description = document.getElementById('modal-ev-description').value.trim();
+
+        if (!title || isNaN(value)) {
+            mostrarMensagemCustomizada("Erro", "Por favor, digite um título válido e o valor numérico do impacto financeiro.", "error");
+            return;
+        }
+
+        const targetLabel = target === 'all' ? 'Todos' : (target === 'poor' ? 'Mais pobres' : 'Mais ricos');
+        const calculatedImpact = impact || `${targetLabel} ${value >= 0 ? 'ganham' : 'perdem'} ${formatCurrency(Math.abs(value))}`;
+
+        const newEvent = {
+            title: title,
+            type: type,
+            target: target,
+            value: value,
+            impact: calculatedImpact,
+            description: description || `Simulação de imprevisto socioeconômico atingindo ${targetLabel.toLowerCase()}.`
+        };
+
+        if (index !== null) {
+            state.rouletteEvents[index] = newEvent;
+            logMessage(`Roleta Editada: O gomo [${title}] foi alterado.`);
+        } else {
+            state.rouletteEvents.push(newEvent);
+            logMessage(`Roleta Editada: Adicionado novo gomo [${title}].`);
+        }
+
+        document.getElementById('modal-adicionar-evento-roleta').remove();
+        triggerStateChange();
+        desenharRoleta();
+        mostrarMensagemCustomizada("Sucesso!", `O gomo "${title}" foi salvo com sucesso!`, "success");
+    }
+
+    // Excluir gomo específico da roleta
+    function excluirEventoRoleta(index) {
+        const ev = state.rouletteEvents[index];
+        if (!ev) return;
+
+        const modalId = 'modal-confirmacao-geral';
+        const modalAntigo = document.getElementById(modalId);
+        if (modalAntigo) modalAntigo.remove();
+
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="bg-red-600 text-white p-5 flex items-center gap-3">
+                    <i data-lucide="trash-2" class="w-6 h-6 shrink-0"></i>
+                    <h3 class="font-extrabold text-base">Excluir Gomo da Roleta</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-slate-600 text-sm">Tem certeza que deseja remover o evento <strong>"${ev.title}"</strong> da roleta? A roleta será redesenhada automaticamente com as divisões restantes.</p>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="document.getElementById('${modalId}').remove()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Cancelar
+                        </button>
+                        <button id="btn-confirm-delete-ev" class="w-1/2 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                            Sim, Remover
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        lucide.createIcons();
+
+        document.getElementById('btn-confirm-delete-ev').onclick = function() {
+            state.rouletteEvents.splice(index, 1);
+            logMessage(`Roleta Editada: Removido o gomo [${ev.title}].`);
+            document.getElementById('modal-confirmacao-geral').remove();
+            triggerStateChange();
+            desenharRoleta();
+            mostrarMensagemCustomizada("Removido!", `O gomo foi excluído e a roleta reordenada!`, "info");
+        };
+    }
+
+    // Sintetizador de áudio Web para simular rodadas sem carregar arquivos pesados
+    function playRouletteSoundEffect() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            let time = ctx.currentTime;
+            
+            // Simula cliques rápidos que vão se espaçando (desacelerando)
+            for (let i = 0; i < 22; i++) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400 - (i * 12), time);
+                
+                gain.gain.setValueAtTime(0.1, time);
+                gain.gain.exponentialRampToValueAtTime(0.01, time + 0.08);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start(time);
+                osc.stop(time + 0.08);
+                
+                time += 0.05 + (i * 0.012); // Intervalo aumenta simulando parada física
+            }
+        } catch(e) {}
+    }
+
+    function playResultSoundEffect(isPositive) {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            if (isPositive) {
+                // Som feliz
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.setValueAtTime(600, now + 0.1);
+                osc.frequency.setValueAtTime(900, now + 0.2);
+            } else {
+                // Som triste
+                osc.frequency.setValueAtTime(350, now);
+                osc.frequency.setValueAtTime(220, now + 0.15);
+                osc.frequency.setValueAtTime(150, now + 0.3);
+            }
+
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.4);
+        } catch(e) {}
+    }
+
+    // Atualiza todos os elementos visuais da interface
+    function updateUI() {
+        // Atualizar Cofre do Empresário
+        document.getElementById('corporate-profit-display').innerText = state.corporateProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+
+        // Atualizar Painel Geral de Métricas
+        document.getElementById('dash-total-workers').innerText = state.workers.length;
+        document.getElementById('dash-sales-count').innerText = `${state.salesCount} compras`;
+
+        // Calcular Média Salarial
+        const totalSalary = state.workers.reduce((acc, w) => acc + w.salary, 0);
+        const avgSalary = state.workers.length > 0 ? totalSalary / state.workers.length : 0;
+        document.getElementById('dash-avg-salary').innerText = formatCurrency(avgSalary);
+
+        // Calcular alunos em risco de sobrevivência (não comprou os essenciais de 1 a 4)
+        let atRiskCount = 0;
+        state.workers.forEach(w => {
+            const boughtItems = Object.values(w.basicPurchases).filter(v => v === true).length;
+            if (boughtItems < 3) {
+                atRiskCount++;
+            }
+        });
+        document.getElementById('dash-at-risk').innerText = atRiskCount;
+
+        // Atualizar Seletor do Caixa Registradora
+        const select = document.getElementById('checkout-worker-select');
+        select.innerHTML = '<option value="">-- Selecione o Comprador --</option>' + 
+            state.workers.map(w => `
+                <option value="${w.id}">${w.name} - Saldo: ${formatCurrency(w.balance)}</option>
+            `).join('');
+
+        // Atualizar Quadro de Alunos na Aba 2
+        renderWorkersTable();
+
+        // Atualizar Vitrine de Mercadorias na Aba 3
+        renderMarketGrid();
+
+        // Atualizar Lista/Gerenciador de Eventos da Roleta na Aba 4
+        renderRouletteEventsTable();
+
+        // Atualizar Abismo de Desigualdade (Gráficos Gerais)
+        renderInequalityChart();
+
+        // Atualizar Painel Didático (Análise Estatística de Sobrevivência)
+        updateSurvivalGauge();
+
+        // Criar novamente os ícones do Lucide
+        lucide.createIcons();
+    }
+
+    // Renderiza a tabela de Alunos e seus status de sobrevivência básicos
+    function renderWorkersTable() {
+        const tbody = document.getElementById('workers-table-body');
+        document.getElementById('badge-total-workers').innerText = `${state.workers.length} Alunos`;
+
+        if (state.workers.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="py-12 text-center text-slate-400">
+                        <i data-lucide="users" class="w-8 h-8 mx-auto mb-2 opacity-30"></i>
+                        Nenhum aluno cadastrado para simular. Adicione acima ou clique em "Carregar Turma Pronta".
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = state.workers.map(w => {
+            // Contabilizar itens de sobrevivência básica adquiridos (deve ter pelo menos 3 de 4)
+            const basicBought = Object.values(w.basicPurchases).filter(val => val === true).length;
+            const survives = basicBought >= 3;
+            
+            // Renderiza bolinhas coloridas dinâmicas para o 5º ano entender visualmente
+            const badgesSurvival = `
+                <div class="flex flex-col items-center justify-center gap-1">
+                    <div class="flex gap-1.5 justify-center">
+                        <span class="w-2.5 h-2.5 rounded-full ${w.basicPurchases["1"] ? 'bg-emerald-500' : 'bg-slate-200'}" title="Cesta Básica"></span>
+                        <span class="w-2.5 h-2.5 rounded-full ${w.basicPurchases["2"] ? 'bg-emerald-500' : 'bg-slate-200'}" title="Aluguel"></span>
+                        <span class="w-2.5 h-2.5 rounded-full ${w.basicPurchases["3"] ? 'bg-emerald-500' : 'bg-slate-200'}" title="Água & Luz"></span>
+                        <span class="w-2.5 h-2.5 rounded-full ${w.basicPurchases["4"] ? 'bg-emerald-500' : 'bg-slate-200'}" title="Remédios"></span>
+                    </div>
+                    <span class="text-[10px] font-extrabold ${survives ? 'text-emerald-600 bg-emerald-50' : 'text-red-500 bg-red-50'} px-2 py-0.5 rounded">
+                        ${survives ? 'SUSTENTÁVEL' : 'EM RISCO (' + basicBought + '/3)'}
+                    </span>
+                </div>
+            `;
+
+            return `
+                <tr class="hover:bg-slate-50/70 transition-all-300">
+                    <td class="py-4 px-6 font-semibold text-slate-800">
+                        <div class="flex flex-col">
+                            <span>${w.name}</span>
+                            <span class="text-xs text-slate-400 font-normal">Cargo: ${w.role}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        ${badgesSurvival}
+                    </td>
+                    <td class="py-4 px-6 font-bold text-slate-600">${formatCurrency(w.salary)}</td>
+                    <td class="py-4 px-6 font-extrabold ${w.balance >= 100 ? 'text-indigo-600' : 'text-red-500'}">
+                        ${formatCurrency(w.balance)}
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="flex gap-2 justify-center">
+                            <button id="btn-credit-${w.id}" class="bg-emerald-50 text-emerald-600 hover:bg-emerald-100 p-2 rounded-xl transition-all-300 text-xs font-bold flex items-center gap-1" title="Adicionar Saldo">
+                                <i data-lucide="plus" class="w-4 h-4"></i> R$
+                            </button>
+                            <button id="btn-debit-${w.id}" class="bg-red-50 text-red-600 hover:bg-red-100 p-2 rounded-xl transition-all-300 text-xs font-bold flex items-center gap-1" title="Descontar Saldo">
+                                <i data-lucide="minus" class="w-4 h-4"></i> R$
+                            </button>
+                            <button id="btn-remove-${w.id}" class="bg-slate-100 text-slate-500 hover:bg-slate-200 p-2 rounded-xl transition-all-300" title="Remover Aluno">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        // Vincula eventos dinamicamente nos botões para isolar do escopo global do módulo
+        state.workers.forEach(w => {
+            const btnCredit = document.getElementById(`btn-credit-${w.id}`);
+            const btnDebit = document.getElementById(`btn-debit-${w.id}`);
+            const btnRemove = document.getElementById(`btn-remove-${w.id}`);
+
+            if (btnCredit) btnCredit.onclick = () => abrirModalCredito(w.id);
+            if (btnDebit) btnDebit.onclick = () => abrirModalDebito(w.id);
+            if (btnRemove) btnRemove.onclick = () => abrirModalRemoverFuncionario(w.id);
+        });
+    }
+
+    // Renderiza a Vitrine de Mercadorias com fotos/emojis representativos
+    function renderMarketGrid() {
+        const grid = document.getElementById('market-grid');
+        grid.innerHTML = state.products.map(p => {
+            const isBasic = p.category === 'basico';
+            return `
+                <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between hover:border-indigo-400 transition-all-300 relative group overflow-hidden">
+                    
+                    <!-- Badge de classificação -->
+                    <div class="absolute top-3 right-3 z-10">
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${isBasic ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-purple-50 text-purple-700 border border-purple-100'}">
+                            ${isBasic ? 'Básico' : 'Luxo'}
+                        </span>
+                    </div>
+
+                    <!-- Imagem/Emoji do produto -->
+                    <div class="w-full h-24 bg-slate-50 rounded-2xl flex items-center justify-center text-4xl mb-3 border border-slate-100 overflow-hidden">
+                        ${isImageUrl(p.image) ? `<img src="${p.image}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/100x100?text=📦'">` : p.image}
+                    </div>
+
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-slate-800 text-sm leading-tight">${p.name}</h4>
+                        <div class="flex justify-between items-baseline pt-1">
+                            <span class="text-xs text-slate-400 font-medium">Preço</span>
+                            <span class="text-sm font-black text-indigo-600">${formatCurrency(p.price)}</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-buy-${p.id}" class="mt-3 w-full bg-slate-50 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 font-bold py-2 px-3 rounded-xl transition-all-300 text-xs flex items-center justify-center gap-1">
+                        <i data-lucide="shopping-basket" class="w-3.5 h-3.5"></i> Comprar
+                    </button>
+                </div>
+            `;
+        }).join('');
+
+        // Adiciona listeners aos botões da vitrine
+        state.products.forEach(p => {
+            const btnBuy = document.getElementById(`btn-buy-${p.id}`);
+            if (btnBuy) btnBuy.onclick = () => comprarProduto(p.id);
+        });
+    }
+
+    // Renderiza o gráfico comparativo do Abismo de Desigualdade
+    function renderInequalityChart() {
+        const bossProfit = state.corporateProfit;
+        const workersTotalBalance = state.workers.reduce((acc, w) => acc + w.balance, 0);
+        const totalCapital = bossProfit + workersTotalBalance;
+
+        // Formatação de labels
+        document.getElementById('bar-boss-value').innerText = formatCurrency(bossProfit);
+        document.getElementById('bar-workers-value').innerText = formatCurrency(workersTotalBalance);
+
+        // Preenchimento das barras (%)
+        if (totalCapital > 0) {
+            const bossPct = (bossProfit / totalCapital) * 100;
+            const workersPct = (workersTotalBalance / totalCapital) * 100;
+
+            document.getElementById('bar-boss-fill').style.width = `${bossPct}%`;
+            document.getElementById('bar-workers-fill').style.width = `${workersPct}%`;
+        } else {
+            document.getElementById('bar-boss-fill').style.width = '0%';
+            document.getElementById('bar-workers-fill').style.width = '0%';
+        }
+    }
+
+    // Atualiza o gráfico de pizza de sobrevivência na Aba 5
+    function updateSurvivalGauge() {
+        if (state.workers.length === 0) {
+            document.getElementById('survival-percentage-display').innerText = "0%";
+            document.getElementById('survival-count-display').innerText = "0";
+            document.getElementById('survival-total-display').innerText = "0";
+            document.getElementById('survival-progress-circle').style.strokeDashoffset = "376.9";
+            return;
+        }
+
+        let survivors = 0;
+        state.workers.forEach(w => {
+            const boughtItems = Object.values(w.basicPurchases).filter(v => v === true).length;
+            if (boughtItems >= 3) {
+                survivors++;
+            }
+        });
+
+        const pct = (survivors / state.workers.length) * 100;
+        
+        // Atualiza textos
+        document.getElementById('survival-percentage-display').innerText = `${Math.round(pct)}%`;
+        document.getElementById('survival-count-display').innerText = survivors;
+        document.getElementById('survival-total-display').innerText = state.workers.length;
+
+        // Atualiza anel SVG (Circunferência r=60 é aprox 376.9)
+        const offset = 376.9 - (376.9 * pct) / 100;
+        document.getElementById('survival-progress-circle').style.strokeDashoffset = offset;
+    }
+
+    // Modal de mensagem amigável sem quebrar o layout (Não usa alert nem confirm)
+    function mostrarMensagemCustomizada(titulo, mensagem, tipo = "info") {
+        const modalAntigo = document.getElementById('custom-alert-modal');
+        if (modalAntigo) modalAntigo.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'custom-alert-modal';
+        modal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in";
+
+        let colorClass = "bg-indigo-600";
+        let icon = "info";
+        if (tipo === "error") {
+            colorClass = "bg-red-600";
+            icon = "alert-triangle";
+        } else if (tipo === "success") {
+            colorClass = "bg-emerald-600";
+            icon = "check-circle";
+        } else if (tipo === "warning") {
+            colorClass = "bg-amber-500";
+            icon = "alert-circle";
+        }
+
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl overflow-hidden shadow-2xl max-w-md w-full border border-slate-100 transform scale-95 transition-all duration-300">
+                <div class="${colorClass} text-white p-5 flex items-center gap-3">
+                    <i data-lucide="${icon}" class="w-6 h-6 shrink-0"></i>
+                    <h3 class="font-extrabold text-base">${titulo}</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-slate-600 text-sm leading-relaxed">${mensagem}</p>
+                    <button id="btn-close-custom-alert" class="mt-6 w-full ${colorClass} hover:opacity-90 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all-300">
+                        Entendi / Fechar
+                    </button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+        lucide.createIcons();
+
+        document.getElementById('btn-close-custom-alert').onclick = function() {
+            document.getElementById('custom-alert-modal').remove();
+        };
+    }
+
+    // MAPEAMENTO PARA O ESCOPO GLOBAL DO NAVEGADOR (Para compatibilidade com onclick inline)
+    window.switchTab = switchTab;
+    window.applyRolePreset = applyRolePreset;
+    window.carregarPresetDemonstracao = carregarPresetDemonstracao;
+    window.adicionarFuncionario = adicionarFuncionario;
+    window.abrirModalCredito = abrirModalCredito;
+    window.confirmarCredito = confirmarCredito;
+    window.abrirModalAjustarCofre = abrirModalAjustarCofre;
+    window.definirModoCofre = definirModoCofre;
+    window.definirValorCofreAbsoluto = definirValorCofreAbsoluto;
+    window.confirmarAjusteCofre = confirmarAjusteCofre;
+    window.abrirModalDebito = abrirModalDebito;
+    window.confirmarDebito = confirmarDebito;
+    window.abrirModalLimparAlunos = abrirModalLimparAlunos;
+    window.confirmarLimparAlunos = confirmarLimparAlunos;
+    window.abrirModalRemoverFuncionario = abrirModalRemoverFuncionario;
+    window.confirmarRemoverFuncionario = confirmarRemoverFuncionario;
+    window.pagarSalariosEmMassa = pagarSalariosEmMassa;
+    window.resetarSobrevivenciaEmMassa = resetarSobrevivenciaEmMassa;
+    window.adicionarProduto = adicionarProduto;
+    window.comprarProduto = comprarProduto;
+    window.girarRoleta = girarRoleta;
+    window.aplicarEfeitoEvento = aplicarEfeitoEvento;
+    window.previewUploadedImage = previewUploadedImage;
+    window.clearUploadedImage = clearUploadedImage;
+
+    // Métodos dinâmicos de gerenciamento da Roleta adicionados ao escopo global
+    window.abrirModalAdicionarEventoRoleta = abrirModalAdicionarEventoRoleta;
+    window.salvarEventoRoleta = salvarEventoRoleta;
+    window.excluirEventoRoleta = excluirEventoRoleta;
+
+    // Métodos Cloud Sync globais
+    window.connectToRoom = connectToRoom;
+    window.disconnectRoom = disconnectRoom;
+    window.generateRandomRoomCode = generateRandomRoomCode;
+    window.forceManualSync = forceManualSync;
+</script>
+</body>
+</html>
